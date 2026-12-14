@@ -1,0 +1,18 @@
+.dev/
+bin/
+obj/
+node_modules/
+.next/
+*.pfx
+*.user
+serversettings.local.json
+agentsettings.local.json
+logs/
+artifacts/
+publish/
+.vs/
+
+.run/
+
+# Self-service installer config (contains the site key) - baked at build, never committed
+src/NISS.Monitor.Installer/install.config.json

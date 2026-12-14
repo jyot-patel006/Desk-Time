@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>NISSMonitorSetup</AssemblyName>
+    <RootNamespace>NISS.Monitor.Installer</RootNamespace>
+    <!-- WinExe = no console window; the wizard shows all progress. Silent/CLI modes attach to the parent console. -->
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- Baked at build time by Build-Agent.ps1 (server URL, cert pin, site key). Absent in dev = the wizard asks / args win. -->
+  <ItemGroup Condition="Exists('install.config.json')">
+    <EmbeddedResource Include="install.config.json" LogicalName="install.config.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shared, dependency-free setup helpers (service registration, recovery, ACLs); also used by the agent CLI repair command. -->
+    <Compile Include="..\NISS.Monitor.Infrastructure\Setup\AgentSetup.cs" Link="Shared\AgentSetup.cs" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- Build-Agent.ps1 passes -p:PayloadZip=path to embed the agent payload into the single-file setup. -->
+  <ItemGroup Condition="'$(PayloadZip)' != '' And Exists('$(PayloadZip)')">
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="NISSMonitorPayload.zip" />
+  </ItemGroup>
+
+</Project>
